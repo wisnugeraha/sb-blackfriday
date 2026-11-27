@@ -112,9 +112,26 @@ export const deals = [
 export const CATEGORIES = [...new Set(deals.map((d) => d.category))];
 export const STORES = [...new Set(deals.map((d) => d.store))];
 
+// The board's size, derived from the list above rather than typed by hand, so
+// adding or removing a deal updates every count on the site automatically.
+export const DEAL_COUNT = deals.length;
+
 export const VERDICTS = {
   "new-low": { label: "NEW LOW", blurb: "Lowest price ever tracked for this product." },
   strong: { label: "STRONG DEAL", blurb: "A genuinely big cut on the real selling price." },
   solid: { label: "SOLID DEAL", blurb: "A real saving, in line with past sale prices." },
   routine: { label: "ROUTINE SALE", blurb: "A small cut, or a list price that was inflated first." },
+};
+
+// Helpers shared by the board: discount as a whole percent, dollars saved, and
+// the board's headline numbers recomputed from the deals themselves, so the
+// figures the site shows can never drift from the data it lists.
+export const discountPct = (d) => Math.round((1 - d.price / d.was) * 100);
+export const savingUsd = (d) => Math.round((d.was - d.price) * 100) / 100;
+export const BOARD_STATS = {
+  deals: deals.length,
+  newLow: deals.filter((d) => d.verdict === "new-low").length,
+  totalSaving: Math.round(deals.reduce((sum, d) => sum + (d.was - d.price), 0) * 100) / 100,
+  avgDiscountPct:
+    Math.round((deals.reduce((sum, d) => sum + (1 - d.price / d.was), 0) / deals.length) * 1000) / 10,
 };
